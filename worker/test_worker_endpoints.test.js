@@ -34,6 +34,33 @@ describe('Airport API Worker', () => {
   });
 
   describe('Weather endpoint', () => {
+    it('requests current AWC JSON and returns actual observation and forecast', async () => {
+      mockFetch.mockResolvedValueOnce(new Response(JSON.stringify([
+        { rawOb: 'KJFK 061251Z 07004KT 10SM CLR 17/16 A2985' },
+      ])));
+      mockFetch.mockResolvedValueOnce(new Response(JSON.stringify([
+        { rawTAF: 'TAF KJFK 061130Z 0612/0718 07004KT P6SM SCT020' },
+      ])));
+      global.caches.default.match.mockResolvedValueOnce(null);
+      const response = await worker.fetch(new Request('https://openchecklists.net/api/airport/KJFK/weather'));
+      const data = await response.json();
+      expect(data.metar).toBe('KJFK 061251Z 07004KT 10SM CLR 17/16 A2985');
+      expect(data.taf).toBe('TAF KJFK 061130Z 0612/0718 07004KT P6SM SCT020');
+      for (const [url, options] of mockFetch.mock.calls) {
+        expect(new URL(url).searchParams.get('format')).toBe('json');
+        expect(options.headers['User-Agent']).toContain('OpenChecklists');
+      }
+    });
+
+    it('returns empty weather when AWC has no reports', async () => {
+      mockFetch.mockResolvedValueOnce(new Response(null, { status: 204 }));
+      mockFetch.mockResolvedValueOnce(new Response(null, { status: 204 }));
+      global.caches.default.match.mockResolvedValueOnce(null);
+      const response = await worker.fetch(new Request('https://openchecklists.net/api/airport/KJFK/weather'));
+      expect(response.status).toBe(200);
+      expect((await response.json()).metar).toBe('No METAR available');
+    });
+
     it('should return JSON with metar field for valid airport', async () => {
       // Mock aviationweather.gov response
       mockFetch.mockResolvedValueOnce(

@@ -54,23 +54,27 @@ async function handleWeather(ident, request) {
     const icao = ident.length === 3 ? `K${ident}` : ident;
 
     // Fetch both METAR and TAF from aviationweather.gov
-    const metarUrl = `${UPSTREAM_WEATHER}metar?ids=${encodeURIComponent(icao)}`;
-    const tafUrl = `${UPSTREAM_WEATHER}taf?ids=${encodeURIComponent(icao)}`;
+    const metarUrl = `${UPSTREAM_WEATHER}metar?ids=${encodeURIComponent(icao)}&format=json`;
+    const tafUrl = `${UPSTREAM_WEATHER}taf?ids=${encodeURIComponent(icao)}&format=json`;
     const controller = new AbortController();
     timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT);
+    const options = {
+      signal: controller.signal,
+      headers: { "User-Agent": "OpenChecklists/1.0 (https://openchecklists.net)" },
+    };
 
     const [metarRes, tafRes] = await Promise.all([
-      fetch(metarUrl, { signal: controller.signal }),
-      fetch(tafUrl, { signal: controller.signal }),
+      fetch(metarUrl, options),
+      fetch(tafUrl, options),
     ]);
     if (!metarRes.ok || !tafRes.ok) {
       throw new Error(`Upstream error: METAR ${metarRes.status}, TAF ${tafRes.status}`);
     }
 
-    const metarData = await metarRes.json();
-    const tafData = await tafRes.json();
-    const metar = metarData.results?.[0]?.raw_text || "No METAR available";
-    const taf = tafData.results?.[0]?.raw_text || "";
+    const metarData = metarRes.status === 204 ? [] : await metarRes.json();
+    const tafData = tafRes.status === 204 ? [] : await tafRes.json();
+    const metar = metarData[0]?.rawOb || "No METAR available";
+    const taf = tafData[0]?.rawTAF || "";
 
     const response = new Response(
       JSON.stringify({
