@@ -1,7 +1,8 @@
 <?php
-// Deployed at: api.openchecklists.net/airport-pdf.php  (kw3, cPanel user openchkl,
-//   docroot /home/openchkl/public_html). NOT auto-deployed — copy this file up by
-//   hand when it changes.
+// Deployed at: api.openchecklists.net/airport-pdf.php  (kitwebhost1, Hestia user openchkl,
+//   docroot /home/openchkl/web/api.openchecklists.net/public_html). NOT auto-deployed — copy
+//   this file up by hand when it changes. mail() sends as admin@openchecklists.net through
+//   ~openchkl/.msmtprc (kit-webhost tools/move/openchecklists-sync.sh).
 //
 // Emails a client-generated airport PDF as an attachment. Called SERVER-TO-SERVER
 // by the ocl-api Worker only (POST /api/airport/email-pdf), because the browser

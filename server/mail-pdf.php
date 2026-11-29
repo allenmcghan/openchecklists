@@ -1,5 +1,6 @@
 <?php
-// Deployed at api.openchecklists.net/mail-pdf.php (kw3, cPanel user openchkl).
+// Deployed at api.openchecklists.net/mail-pdf.php (kitwebhost1, Hestia user openchkl,
+// docroot /home/openchkl/web/api.openchecklists.net/public_html). Copy it up by hand.
 // Generic PDF-attachment mailer. Server-to-server only (called by the ocl-api
 // Worker with the shared secret). Body: {email, subject, filename, text, pdf_base64}.
 // Secret REDACTED in-repo; set the deployed copy to match the Worker's OCL_PDF_SECRET.
