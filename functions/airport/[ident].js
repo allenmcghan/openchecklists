@@ -17,7 +17,7 @@ const IDENT_RE = /^[A-Z0-9]{2,5}$/;
 // this deployment's own static assets.
 const PROD_ORIGIN = 'https://openchecklists.net';
 // Bump when the rendered HTML changes shape so stale edge copies are not served.
-const CACHE_VERSION = 'v2';
+const CACHE_VERSION = 'v3';
 
 function esc(v) {
   return String(v == null ? '' : v).replace(/[&<>"']/g, c => (
@@ -201,9 +201,9 @@ export async function onRequestGet({ request, env, params }) {
   let icao = {};
   try { icao = await (await asset(env, url.origin, '/data/airports/icao.json')).json(); } catch { icao = {}; }
   const resolved = icao[want] || want;
+  const key = /[A-Z0-9]/.test(resolved[0]) ? resolved[0] : '_';
   let shard = {};
   try {
-    const key = /[A-Z0-9]/.test(resolved[0]) ? resolved[0] : '_';
     shard = await (await asset(env, url.origin, `/data/airports/detail/${key}.json`)).json();
   } catch { shard = {}; }
   const a = shard[resolved] || shard[want];
@@ -236,7 +236,7 @@ export async function onRequestGet({ request, env, params }) {
     .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(desc)}">`)
     .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${esc(title)}">`)
     .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${esc(desc)}">`)
-    .replace('</head>', `<link rel="canonical" href="${esc(pageUrl)}">\n<meta property="og:url" content="${esc(pageUrl)}">\n${jsonLd(a, canonicalId, pageUrl)}\n</head>`)
+    .replace('</head>', `<link rel="preload" as="fetch" crossorigin href="/data/airports/icao.json">\n<link rel="preload" as="fetch" crossorigin href="/data/airports/detail/${key}.json">\n<link rel="canonical" href="${esc(pageUrl)}">\n<meta property="og:url" content="${esc(pageUrl)}">\n${jsonLd(a, canonicalId, pageUrl)}\n</head>`)
     .replace(/<div id="ap-root">[\s\S]*?<\/div>/, () => `<div id="ap-root">${factsHtml(a, canonicalId, near)}</div>`);
 
   const res = new Response(html, {
@@ -244,6 +244,7 @@ export async function onRequestGet({ request, env, params }) {
       'Content-Type': 'text/html; charset=utf-8',
       // NASR changes every 28 days; a day at the edge is plenty fresh.
       'Cache-Control': 'public, max-age=3600, s-maxage=86400',
+      'X-Frame-Options': 'SAMEORIGIN', 'Content-Security-Policy': "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
     },
   });
   await cache.put(cacheKey, res.clone());
@@ -255,5 +256,8 @@ async function notFound(env, url, ident) {
   html = html
     .replace(/<title>[^<]*<\/title>/, '<title>Airport not found — Open Checklists</title>')
     .replace('</head>', '<meta name="robots" content="noindex">\n</head>');
-  return new Response(html, { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  return new Response(html, { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Frame-Options': 'SAMEORIGIN', 'Content-Security-Policy': "frame-ancestors 'self'; object-src 'none'; base-uri 'self'" } });
 }
+
+// Without this, HEAD falls through to the static 404.html.
+export const onRequestHead = onRequestGet;

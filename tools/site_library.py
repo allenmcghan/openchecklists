@@ -39,7 +39,7 @@ border-radius:.2rem;white-space:nowrap}
 """
 
 LIB_BODY = """
-<h2>Troubleshooting search</h2>
+<h1>Troubleshooting search</h1>
 
 <div class="banner okb"><strong>This cites, it does not diagnose.</strong> Every
 result is a passage from a real document with its page number, so you can read the
@@ -301,7 +301,7 @@ def library_page(head_fn, foot: str) -> str:
 
 
 PROJECTS = """
-<h2>Open source aircraft projects</h2>
+<h1>Open source aircraft projects</h1>
 <p class="lede">This site exists partly because the same problem kept recurring across
 several projects: aviation data that everyone needs is either locked in a vendor
 format or trapped in a PDF. Everything below is open source, and everything below
@@ -382,7 +382,7 @@ for itself.</p>
 
 
 CHARTS = """
-<h2>Charts, plates and airport diagrams</h2>
+<h1>Charts, plates and airport diagrams</h1>
 
 <p class="lede">This project links to charts rather than republishing them, and the
 reason is specific enough to be worth stating plainly.</p>

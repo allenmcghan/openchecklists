@@ -155,7 +155,8 @@ function describe(doc) {
 function page(html, status, cacheControl) {
   return new Response(html, {
     status,
-    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': cacheControl },
+    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': cacheControl,
+      'X-Frame-Options': 'SAMEORIGIN', 'Content-Security-Policy': "frame-ancestors 'self'; object-src 'none'; base-uri 'self'" },
   });
 }
 
@@ -238,3 +239,6 @@ async function unavailable(env, url) {
   res.headers.set('Retry-After', '120');
   return res;
 }
+
+// Without this, HEAD falls through to the static 404.html.
+export const onRequestHead = onRequestGet;

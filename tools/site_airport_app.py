@@ -194,7 +194,7 @@ AIRPORT_APP_JS = r"""
 
     h += '<div class="fact-grid">' +
       '<div class="fact-card"><div class="lbl">Elevation</div><div class="val">' + (elevation !== '' ? esc(elevation) : '—') + ' ft MSL</div></div>' +
-      '<div class="fact-card"><div class="lbl">Pattern Alt</div><div class="val">' + (patAlt ? esc(patAlt) : '—') + ' ft</div></div>' +
+      '<div class="fact-card"><div class="lbl">Pattern Alt</div><div class="val">' + (patAlt ? esc(patAlt) + ' ft' : '—') + '</div></div>' +
       '<div class="fact-card"><div class="lbl">Sectional</div><div class="val">' + (sectional ? esc(sectional) : '—') + '</div></div>' +
       '<div class="fact-card"><div class="lbl">Ownership</div><div class="val">' + esc(owner) + '</div></div>' +
       (phone ? '<div class="fact-card"><div class="lbl">Phone</div><div class="val"><a href="tel:' + esc(phone) + '">' + esc(phone) + '</a></div></div>' : '') +
@@ -257,7 +257,7 @@ AIRPORT_APP_JS = r"""
         '<label>Wind reference<select id="xw-ref"><option value="T">True (METAR / TAF)</option>' +
         '<option value="M">Magnetic (ATIS / AWOS / tower)</option></select></label>' +
         '</div><div id="xw-src" class="wx-src">Waiting for live wind… or type a wind above.</div>' +
-        '<div class="scroll"><table class="xw-t"><thead><tr><th>Runway</th><th>Heading true / mag</th>' +
+        '<div class="scroll" tabindex="0" role="region" aria-label="Crosswind by runway"><table class="xw-t"><thead><tr><th>Runway</th><th>Heading true / mag</th>' +
         '<th>Head / tailwind</th><th>Crosswind</th><th>Gust crosswind</th></tr></thead><tbody id="xw-body"></tbody></table></div>' +
         '<p class="xw-note">Runway headings: the NASR true heading where the FAA publishes one; otherwise runway number × 10 ' +
         '(a magnetic heading, ±5°) converted to true with the airport\'s magnetic variation' +
@@ -267,7 +267,7 @@ AIRPORT_APP_JS = r"""
     }
 
     // Frequencies
-    h += '<h2>Frequencies</h2><div class="scroll"><table class="freqtable">' +
+    h += '<h2>Frequencies</h2><div class="scroll" tabindex="0" role="region" aria-label="Frequencies"><table class="freqtable">' +
       '<thead><tr><th>MHz</th><th>Use</th><th>Facility</th><th>Callsign</th><th>Hours</th></tr></thead><tbody>';
     if (a.frequencies && a.frequencies.length){
       var order = ['CTAF','UNICOM','TOWER','GROUND','CLEARANCE DELIVERY','ATIS','AWOS','ASOS'];
@@ -667,7 +667,7 @@ AIRPORT_APP_JS = r"""
     sectional.addTo(map);
     var bases = {'Sectional (VFR)':sectional, 'Satellite':satellite, 'Terrain':topo, 'Street':streets};
     var overlays = {};
-    var layerCtl = L.control.layers(bases, overlays, {position:'topright', collapsed:false}).addTo(map);
+    var layerCtl = L.control.layers(bases, overlays, {position:'topright', collapsed: window.innerWidth < 700}).addTo(map);
     L.marker([lat, lon]).addTo(map)
       .bindPopup('<strong>' + esc(ident) + '</strong><br>' + esc(name) + '<br>' + esc(city) + ', ' + esc(state) +
         '<br>Elev: ' + (elevation !== '' ? esc(elevation) : 'N/A') + ' ft').openPopup();
@@ -958,11 +958,11 @@ def airport_app_page(head_fn, effective_date: str = "current cycle") -> str:
             "for US airports, from the FAA's public-domain NASR data.",
             rel="/",
         )
-        + '<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">'
+        + '<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">'
         + f"<style>{AIRPORT_APP_CSS}</style>"
         + AIRPORT_APP_BODY
-        + '<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>'
-        + '<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>'
+        + '<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>'
+        + '<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" crossorigin="anonymous" defer></script>'
         + f"<script>{js}</script>"
         + """</main>
 <footer class="site"><div class="wrap">

@@ -47,7 +47,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from export import EXT, FORMATS, export, is_quarantined, state_line, verify_export  # noqa: E402
 from render import render as render_html  # noqa: E402
 from site_editor import editor_page  # noqa: E402
-from site_airports import WEATHER_WORKER, airports_page, airport_detail_page  # noqa: E402
+from site_airports import WEATHER_WORKER, airports_page  # noqa: E402
 from site_library import CHARTS, PROJECTS, library_page  # noqa: E402
 from site_training import training_page  # noqa: E402
 from site_quiz import write_quiz  # noqa: E402
@@ -70,7 +70,7 @@ CSS = """
 --bg:#ffffff;--card:#f5f7fb;--fg:#0f1826;--muted:#586274;--line:#e6e9f0;
 --accent:#1f4e79;--accent-2:#2f6fbd;--accent-weak:#eaf1fb;
 --warn:#b3261e;--warn-weak:#fdeceb;--ok:#186a2b;--ok-weak:#e9f6ec;--caut:#8a5a00;--caut-weak:#fbf3e0;
---radius:14px;--radius-sm:9px;--pill:999px;
+--radius:5px;--radius-sm:5px;--pill:5px;
 --shadow-sm:0 1px 2px rgba(15,24,38,.06),0 1px 3px rgba(15,24,38,.04);
 --shadow-md:0 6px 22px rgba(15,24,38,.09);--shadow-lg:0 18px 44px rgba(15,24,38,.14);
 --maxw:62rem;
@@ -100,9 +100,8 @@ header.site .wrap{display:flex;flex-direction:column;gap:.25rem;padding-top:.6re
 .brand .bn{font-size:1.18rem}
 .brandtag{display:none}
 .tag{font-size:.82rem;color:var(--muted)}
-.nav{display:flex;gap:.1rem;overflow-x:auto;scrollbar-width:none;
+.nav{display:flex;flex-wrap:wrap;gap:.1rem;
 margin:0 -1.15rem;padding:.15rem 1.15rem .3rem;-webkit-overflow-scrolling:touch}
-.nav::-webkit-scrollbar{display:none}
 .nav a{white-space:nowrap;color:var(--muted);font-size:.9rem;font-weight:500;
 padding:.5rem .72rem;border-radius:var(--pill);line-height:1}
 .nav a:hover{color:var(--accent);background:var(--accent-weak);text-decoration:none}
@@ -234,10 +233,15 @@ self.addEventListener('fetch', function(e){
   // falling back to the cache when there is no signal.
   e.respondWith(
     fetch(e.request).then(function(res){
-      var copy = res.clone();
-      caches.open(CACHE).then(function(c){ c.put(e.request, copy); }).catch(function(){});
+      if (res.ok && !res.redirected) {
+        var copy = res.clone();
+        caches.open(CACHE).then(function(c){ c.put(e.request, copy); }).catch(function(){});
+      }
       return res;
-    }).catch(function(){ return caches.match(e.request); })
+    }).catch(function(){
+      var clean = e.request.url.split('?')[0].replace(/(index)?\.html$/, '');
+      return caches.match(e.request).then(function(r){ return r || caches.match(clean); });
+    })
   );
 });
 """
@@ -391,7 +395,7 @@ never inside a checklist. Optional account for saving aircraft, plans and your l
 </div></footer>
 <script>
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/sw.js').catch(function(){ /* offline is a bonus */ });
+  addEventListener('load', function(){ navigator.serviceWorker.register('/sw.js').catch(function(){ /* offline is a bonus */ }); });
 }
 </script>
 <script src="/site-template.js" defer></script>
@@ -650,7 +654,8 @@ INDEX_JS = r"""
       .then(function(){ loadStats(); });
   }
 
-  [q, cat, ver].forEach(function(el){ el.addEventListener('input', apply); });
+  var deb;
+  [q, cat, ver].forEach(function(el){ el.addEventListener('input', function(){ clearTimeout(deb); deb = setTimeout(apply, 150); }); });
   apply();
   loadCommunity();
 })();
@@ -668,6 +673,7 @@ def build_index(entries: list[dict], catalogue: dict) -> str:
             path="catalogue", ads=True,
         )
         + f"""
+<h1>Aircraft checklists</h1>
 <p class="lede">Every checklist here is a structured data file. Read it on a phone,
 print it at whatever size your kneeboard takes, or load it into your own software.
 Each one records the document it came from and whether a human has checked it
@@ -682,7 +688,7 @@ against that document.</p>
     <option value="reviewed">Reviewed only</option>
     <option value="unreviewed">Not reviewed</option>
   </select>
-  <span class="count" id="count"></span>
+  <span class="count" role="status" id="count"></span>
 </div>
 <p class="tag">Don't see your aircraft? <a href="/request-checklist.html">Request a checklist</a> — requests decide what gets written next.</p>
 
@@ -710,7 +716,7 @@ not sufficient — see <a href="about.html">what the states mean</a>.</p>
 
 
 ABOUT = """
-<h2>What the verification states mean</h2>
+<h1>What the verification states mean</h1>
 <p>A checklist is a safety document. The most dangerous thing this project could do
 is let an unchecked machine transcription look like a checked one, so every file
 carries its state on two independent axes and neither implies the other.</p>
@@ -1236,7 +1242,7 @@ def render_airport_page(airport: dict, effective_date: str) -> str:
         lon_f = float(lon) if lon else None
         if lat_f is not None and lon_f is not None:
             map_js = f"""
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
 <section id="map"></section>
 <script>
 (function() {{
@@ -1320,7 +1326,7 @@ def render_airport_page(airport: dict, effective_date: str) -> str:
         rel="../"
     )
     html += f"""
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
 <style>
 #map{{height:300px;border-radius:var(--radius);margin:1.5rem 0;border:1px solid var(--line);overflow:hidden}}
 .fact-grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.65rem;margin:1rem 0 1.5rem}}
@@ -1876,7 +1882,7 @@ def write_state_hubs(out: Path, airports: list[dict], cities: dict[str, list] | 
             f'<td>{esc(AIRPORT_TYPES.get(a.get("t"), ""))}</td><td>{"Public" if a.get("u") == "pu" else "Private"}</td>'
             f'<td class="n">{a.get("r") or ""}</td></tr>'
             for a in rows)
-        body = (f'<h2>Airports in {esc(name)}</h2>'
+        body = (f'<h1>Airports in {esc(name)}</h1>'
                 f'<p class="tag">{len(rows):,} landing facilities ({pub:,} public use) from the FAA\'s '
                 f'28-day NASR data. Each page has runways, frequencies, live weather, NOTAMs and winds aloft.</p>'
                 f'<p><a href="/us-airports/">All states</a> &middot; <a href="/airports.html">Search airports</a></p>'
@@ -1899,7 +1905,7 @@ def write_state_hubs(out: Path, airports: list[dict], cities: dict[str, list] | 
         head(f"US airports by state — {BRAND_NAME}",
              "Browse every US airport, heliport and airstrip by state: runways, frequencies and live weather.",
              rel="/", path="us-airports/", ads=True)
-        + '<h2>US airports by state</h2><ul style="columns:3 14rem">' + "".join(links) + "</ul>" + FOOT,
+        + '<h1>US airports by state</h1><ul style="columns:3 14rem">' + "".join(links) + "</ul>" + FOOT,
         encoding="utf-8")
     return ["us-airports/"] + paths
 
@@ -1914,6 +1920,8 @@ def main() -> int:
                     help="ingested datasets (airports); pages degrade if absent")
     ap.add_argument("--adsense-pub", default="",
                     help="AdSense publisher id (pub-XXXXXXXXXXXXXXXX); writes ads.txt")
+    ap.add_argument("--turnstile-key", default="0x4AAAAAAGtlWiwqTewq9k_x",
+                    help="Public Turnstile site key for the anonymous forms")
     ap.add_argument("--umami-id", default="",
                     help="Umami website id (analytics.keylinkit.net); adds cookieless page/event tracking")
     ap.add_argument("--umami-src", default="https://analytics.keylinkit.net/t.js",
@@ -2013,6 +2021,12 @@ def main() -> int:
                        encoding="utf-8")
         return out
 
+    # Without a 404.html, Pages answers every unknown path with the home page and a 200.
+    (args.out / "404.html").write_text(
+        head("Page not found", "That page does not exist.").replace(
+            "<head>", '<head>\n<base href="/">\n<meta name="robots" content="noindex">', 1)
+        + '<h1>Page not found</h1><p><a href="catalogue.html">Browse checklists</a> or '
+          '<a href="airports.html">search airports</a>.</p>' + FOOT, encoding="utf-8")
     (args.out / "catalogue.html").write_text(build_index(entries, catalogue), encoding="utf-8")
     static_pages = [
         args.out / "catalogue.html",
@@ -2148,7 +2162,7 @@ def main() -> int:
         print(f"  airport template: 1 client-rendered page for {airports_shipped:,} airports")
 
     # Hero and OG images
-    for img_name in ("hero.png", "hero.svg", "og-image.png", "planner-hero.jpg"):
+    for img_name in ("hero.png", "hero.svg", "og-image.png", "planner-hero.webp"):
         src = REPO / "assets" / img_name
         if src.exists():
             import shutil as _sh
@@ -2170,12 +2184,6 @@ def main() -> int:
         template_src = REPO / "assets" / template_asset
         shutil.copy2(template_src, args.out / template_asset)
         artifacts.append(args.out / template_asset)
-
-    # Per-airport detail page (client-side template, bookmarkable by ?id=ICAO)
-    (args.out / "airport.html").write_text(
-        airport_detail_page(head, FOOT, args.wx_proxy), encoding="utf-8"
-    )
-    static_pages.append(args.out / "airport.html")
 
     # The weather Worker ships with the site so it is deployable without hunting
     # for it, and so the reason it exists travels with the code.
@@ -2203,6 +2211,7 @@ def main() -> int:
     if planner_src.exists():
         shutil.copy2(planner_src, args.out / "planner.html")
         artifacts.append(args.out / "planner.html")
+        static_pages.append(args.out / "planner.html")
     plan_src = ocl_api / "plan-detail.html"
     if plan_src.exists():
         plan_dir = args.out / "plan"
@@ -2260,19 +2269,35 @@ def main() -> int:
     # over it, so plan links use /plan/?id=). /airport/<IDENT> is served by the
     # Pages Function in functions/airport/[ident].js, which does take precedence.
     (args.out / "_redirects").write_text(
-        "/plan/* /plan/index.html 200\n",
+        "/plan/* /plan/index.html 200\n"
+        "/airport.html /airport/ 301\n",
         encoding="utf-8",
     )
+    # Pages Functions responses do not get these; functions/ sets its own.
+    (args.out / "_headers").write_text(
+        "/*\n"
+        "  X-Frame-Options: SAMEORIGIN\n"
+        "  Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'\n"
+        "  Permissions-Policy: camera=(), microphone=(), geolocation=(self)\n"
+        "/video/*\n"
+        "  Cache-Control: public, max-age=604800\n",
+        encoding="utf-8",
+    )
+    for name in ("planner.html", "request-checklist.html"):
+        f = args.out / name
+        if f.exists():
+            f.write_text(f.read_text(encoding="utf-8").replace("__TURNSTILE_KEY__", args.turnstile_key),
+                         encoding="utf-8")
 
     precache = (
-        ["index.html", "catalogue.html", "editor.html", "about.html", "contribute.html",
-         "privacy.html", "terms.html", "takedown.html", "contact.html", "about-us.html", "airports.html",
-         "search.html", "charts.html", "projects.html", "training.html",
+        # Clean URLs: Pages redirects x.html, and a cached redirect cannot open a page offline.
+        ["./", "catalogue", "editor", "planner", "about", "contribute",
+         "privacy", "terms", "takedown", "contact", "about-us", "airports",
+         "search", "charts", "projects", "training",
          "manifest.webmanifest", "icon.svg", "site-template.css", "site-template.js", "api/index.json"]
         + (["data/airports/index.json", "data/airports/cycle.json", "data/airports/icao.json"]
            if airports_shipped else [])
         + [f"c/{e['id']}/" for e in entries]
-        + [f"api/checklists/{e['id']}.json" for e in entries]
     )
     # Cache name is a content hash of the precache list + the shell pages, so a
     # new deploy always gets a fresh cache and never serves a stale shell.

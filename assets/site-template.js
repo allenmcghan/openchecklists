@@ -39,7 +39,7 @@
         entry.target.classList.add('is-visible');
         observer.unobserve(entry.target);
       });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: .06 });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0 });
   }
 
   var prepared = 0;

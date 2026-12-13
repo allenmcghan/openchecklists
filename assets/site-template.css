@@ -25,7 +25,7 @@
   --brand-muted-on-dark: #b8c9d5;
   --brand-font-body: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --brand-font-display: var(--brand-font-body);
-  --brand-radius: 20px;
+  --brand-radius: 5px;
   --ink-950: #071421;
   --ink-900: #0b2033;
   --ink-800: #12324d;
@@ -45,7 +45,7 @@
   --line: var(--brand-hairline);
   --card: var(--brand-surface);
   --radius: var(--brand-radius);
-  --radius-sm: 12px;
+  --radius-sm: 5px;
   --maxw: 72rem;
 }
 
@@ -173,10 +173,11 @@ body[data-site-template="openchecklists"] .card p {
 
 body[data-site-template="openchecklists"] .steps { max-width: 100%; }
 
-body[data-site-template="openchecklists"] .cta,
+body[data-site-template="openchecklists"] .cta:not(.ghost),
 body[data-site-template="openchecklists"] .btn.primary,
 body[data-site-template="openchecklists"] button.primary {
   background: linear-gradient(135deg, var(--accent), #1686bd);
+  color: #fff;
   box-shadow: 0 10px 25px rgba(18, 93, 140, .2);
 }
 
@@ -184,7 +185,7 @@ body[data-site-template="openchecklists"] input,
 body[data-site-template="openchecklists"] select,
 body[data-site-template="openchecklists"] textarea {
   border-color: #cfe1eb;
-  border-radius: 12px;
+  border-radius: 5px;
 }
 
 body[data-site-template="openchecklists"] input:focus,
@@ -241,6 +242,16 @@ body[data-site-template="openchecklists"] footer.site a { color: #d8eef8; }
 
 @keyframes template-pulse { 50% { transform: scale(1.5); opacity: .55; } }
 
+body[data-site-template="openchecklists"] :is(.cta, .btn, .badge, .card, li.card, .feat, .panel, .banner, .fact-card) { border-radius: 5px; }
+/* Long checklist titles must wrap, not be cut off by the sideways-scroll clip. */
+body[data-site-template="openchecklists"] :is(h1, h2, h3, p a, li a) { overflow-wrap: anywhere; }
+body[data-site-template="openchecklists"] select { max-width: 100%; }
+body[data-site-template="openchecklists"] :is(main, .wrap) p a:not(.cta, .btn),
+body[data-site-template="openchecklists"] .banner a { text-decoration: underline; }
+/* Script-filled lists: hold the space so the page does not jump, and skip off-screen cards. */
+#list, #aplist { min-height: 100vh; align-content: start; }
+#list > li.card { content-visibility: auto; contain-intrinsic-size: auto 120px; }
+
 @media (max-width: 700px) {
   body[data-site-template="openchecklists"] main.wrap > h1:first-child,
   body[data-site-template="openchecklists"] .wrap > h1:first-child { font-size: clamp(2rem, 10vw, 3rem); }
@@ -255,6 +266,7 @@ body[data-site-template="openchecklists"] footer.site a { color: #d8eef8; }
 }
 
 @media print {
+  [data-scroll-effect="rise"] { opacity: 1; transform: none; }
   body[data-site-template="openchecklists"] { background: #fff; }
   body[data-site-template="openchecklists"]::before,
   .template-orbit { display: none !important; }

@@ -69,7 +69,7 @@ border:1px solid var(--line);border-radius:.3rem;padding:.4rem .6rem;background:
 """
 
 EDITOR_BODY = """
-<h2>Checklist editor</h2>
+<h1>Checklist editor</h1>
 <p class="lede">Build a checklist for your aircraft, or start from someone else's and
 change what your aeroplane does differently. Everything happens in this page — no
 account, nothing uploaded. You get a file you can keep, print, load into software,
@@ -252,26 +252,26 @@ EDITOR_JS = r"""
     el('sections').innerHTML = state.sections.map(function(s,si){
       var items = s.items.map(function(it,ii){
         var isInfo = INFO[it.type];
-        var typeSel = '<select class="it">' + ITEMTYPES.map(function(t){
+        var typeSel = '<select class="it" aria-label="Item type">' + ITEMTYPES.map(function(t){
           return '<option'+(t===it.type?' selected':'')+'>'+t+'</option>'; }).join('') + '</select>';
-        var text = '<input class="ix" placeholder="'+(isInfo?'The warning or note':'Control or action')+
+        var text = '<input class="ix" aria-label="Item text" placeholder="'+(isInfo?'The warning or note':'Control or action')+
                    '" value="'+esc(it.text||'')+'">';
         if (isInfo){
           return '<div class="itm info" data-si="'+si+'" data-ii="'+ii+'">' + typeSel + text +
                  '<button class="btn d rmitem">×</button></div>';
         }
         return '<div class="itm" data-si="'+si+'" data-ii="'+ii+'">' + typeSel + text +
-          '<input class="ir" placeholder="Expected response e.g. BOTH" value="'+esc(it.response||'')+'">' +
+          '<input class="ir" aria-label="Expected response" placeholder="Expected response e.g. BOTH" value="'+esc(it.response||'')+'">' +
           '<span class="mem"><input type="checkbox" class="im"'+(it.memory_item?' checked':'')+
           '> memory</span><button class="btn d rmitem">×</button></div>';
       }).join('');
       return '<div class="sec" data-si="'+si+'">' +
         '<div class="row"><div class="f" style="flex:2"><label>Section title</label>' +
-        '<input class="st" value="'+esc(s.title||'')+'"></div>' +
-        '<div class="f"><label>Phase</label><select class="sp">' +
+        '<input class="st" aria-label="Section title" value="'+esc(s.title||'')+'"></div>' +
+        '<div class="f"><label>Phase</label><select class="sp" aria-label="Phase">' +
           PHASES.map(function(p){ return '<option'+(p===s.phase?' selected':'')+'>'+p+'</option>'; }).join('') +
         '</select></div>' +
-        '<div class="f"><label>Criticality</label><select class="sc">' +
+        '<div class="f"><label>Criticality</label><select class="sc" aria-label="Criticality">' +
           ['normal','abnormal','emergency'].map(function(c){
             return '<option'+(c===s.criticality?' selected':'')+'>'+c+'</option>'; }).join('') +
         '</select></div>' +

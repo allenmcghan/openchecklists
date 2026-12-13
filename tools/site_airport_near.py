@@ -272,7 +272,7 @@ def write_city_pages(out: Path, data: dict, details: dict[str, dict], head, foot
                               for o in others[:8])
         body = (
             CITY_CSS
-            + f'<h2>Airports near {esc(city)}, {esc(st)}</h2>'
+            + f'<h1>Airports near {esc(city)}, {esc(st)}</h1>'
             f'<p class="lede">{len(land)} airports, seaplane bases and airstrips within {CITY_RADIUS_NM} nm of '
             f'{esc(city)}, {esc(stname)} — {len(pub)} of them public use. Runway lengths, fuel, CTAF and tower '
             f'frequencies from the FAA\'s NASR data (effective {esc(effective)}); each airport page adds live '

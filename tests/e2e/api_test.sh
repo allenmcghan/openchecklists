@@ -36,10 +36,15 @@ chk airport-pdf-noauth 401 "$(code -X POST "${J[@]}" $B/api/airport/email-pdf -d
 chk log-pdf-noauth 401 "$(code -X POST "${J[@]}" $B/api/log/email-pdf -d '{"email":"x@example.com","pdf_base64":"AAAA"}')"
 chk log-email-noauth 401 "$(code -X POST "${J[@]}" $B/api/log/email -d '{"email":"x@example.com"}')"
 chk log-email-signed-in "502" "$(code -X POST "${A[@]}" $B/api/log/email -d "{\"email\":\"someone-else@example.com\"}")"
+# Anonymous writes: the worker under test runs with Turnstile's always-pass test secret
+chk plan-no-turnstile 403 "$(code -X POST "${J[@]}" $B/api/me/plans -d '{"route":["KBNA","KOSH"]}')"
+chk request-no-turnstile 403 "$(code -X POST "${J[@]}" $B/api/requests -d '{"make":"a","model":"b"}')"
+chk request-honeypot 403 "$(code -X POST "${J[@]}" $B/api/requests -d '{"make":"a","model":"b","turnstile":"x","website":"spam"}')"
+chk request-ok 201 "$(code -X POST "${J[@]}" $B/api/requests -d '{"make":"a","model":"b","turnstile":"x"}')"
 # Plans
-chk plan-bad-ident 422 "$(code -X POST "${J[@]}" $B/api/me/plans -d '{"departure":"<img>","destination":"KOSH"}')"
-chk plan-long-route 422 "$(code -X POST "${J[@]}" $B/api/me/plans -d '{"route":["KA","KB","KC","KD","KE","KF","KG","KH","KI","KJ","KK"]}')"
-chk plan-create 201 "$(code -X POST "${J[@]}" $B/api/me/plans -d '{"route":["KBNA","KOSH"],"aircraft":{"n_number":"N1<b>","make":"Cessna","model":"172"},"fuel_onboard":40}')"
+chk plan-bad-ident 422 "$(code -X POST "${J[@]}" $B/api/me/plans -d '{"turnstile":"x","departure":"<img>","destination":"KOSH"}')"
+chk plan-long-route 422 "$(code -X POST "${J[@]}" $B/api/me/plans -d '{"turnstile":"x","route":["KA","KB","KC","KD","KE","KF","KG","KH","KI","KJ","KK"]}')"
+chk plan-create 201 "$(code -X POST "${J[@]}" $B/api/me/plans -d '{"turnstile":"x","route":["KBNA","KOSH"],"aircraft":{"n_number":"N1<b>","make":"Cessna","model":"172"},"fuel_onboard":40}')"
 PID=$(python3 -c "import json;print(json.load(open('/tmp/r.json'))['id'])"); echo "  plan id $PID"
 chk plan-id-long "ocl-????????????????" "$PID"
 chk plan-get 200 "$(code $B/api/plan/$PID)"

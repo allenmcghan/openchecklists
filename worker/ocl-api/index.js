@@ -110,6 +110,21 @@ function json(data, status=200) {
 
 function err(msg, status=400) { return json({error: msg}, status); }
 
+// Anonymous writes need a Turnstile token and an empty honeypot. Fails closed without a secret.
+async function isHuman(req, env, body) {
+  if (body.website || !body.turnstile || !env.TURNSTILE_SECRET) return false;
+  try {
+    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      body: new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: String(body.turnstile), remoteip: clientIp(req) }),
+      signal: AbortSignal.timeout(8000),
+    });
+    return (await r.json()).success === true;
+  } catch (e) {
+    return false;
+  }
+}
+
 // ---- JWT validation against Zitadel JWKS ----
 let jwksCache = null, jwksCacheAt = 0;
 
@@ -146,7 +161,8 @@ async function verifyToken(token, issuer, audiences=DEFAULT_AUDIENCES) {
   // Get the matching key; refetch once if the signing key has rotated.
   let jwks = await getJwks(issuer);
   let key = jwks.keys.find(k => k.kid === header.kid);
-  if (!key) {
+  // Forged kids must not turn into one JWKS fetch per request.
+  if (!key && Date.now() - jwksCacheAt > 60_000) {
     jwks = await getJwks(issuer, true);
     key = jwks.keys.find(k => k.kid === header.kid);
   }
@@ -380,7 +396,13 @@ async function savePlan(req, env) {
     return err('Too many plans — try again in an hour', 429);
   }
 
+  body = body || {};
+  if (!user && !(await isHuman(req, env, body))) return err('Bot check failed. Reload the page and try again.', 403);
+
   let { aircraft, departure, destination, alternate, depart_at, fuel_onboard, reserve_min, route } = body;
+  depart_at = depart_at ? String(depart_at).slice(0, 40) : null;
+  fuel_onboard = fuel_onboard != null && fuel_onboard !== '' && Number.isFinite(+fuel_onboard) ? +fuel_onboard : null;
+  reserve_min = +reserve_min > 0 && Number.isFinite(+reserve_min) ? +reserve_min : 30;
   departure = departure ? cleanIdent(departure) : null;
   destination = destination ? cleanIdent(destination) : null;
   alternate = alternate ? cleanIdent(alternate) : null;
@@ -429,7 +451,7 @@ async function savePlan(req, env) {
     notams: Object.fromEntries(airports.map((id, i) => [id, notamResults[i]])),
     fuel: fuelResult,
     aircraft,
-    depart_at, fuel_onboard, reserve_min: reserve_min || 30,
+    depart_at, fuel_onboard, reserve_min,
     generated_at: new Date().toISOString()
   };
 
@@ -443,8 +465,8 @@ async function savePlan(req, env) {
   ).bind(
     id, userId, new Date().toISOString(),
     JSON.stringify(aircraft || {}),
-    departure, destination, alternate || null, depart_at ? String(depart_at).slice(0, 40) : null,
-    Number.isFinite(+fuel_onboard) ? +fuel_onboard : null, Number.isFinite(+reserve_min) && +reserve_min > 0 ? +reserve_min : 30,
+    departure, destination, alternate || null, depart_at,
+    fuel_onboard, reserve_min,
     JSON.stringify(snapshot)
   ).run();
 
@@ -1231,7 +1253,8 @@ const routes = {
     if (!(await rateLimit(env.DB, `request:${await sha256Hex(clientIp(req))}`, 10, 86400))) {
       return err('Too many requests today — thank you!', 429);
     }
-    const b = await req.json().catch(() => ({}));
+    const b = (await req.json().catch(() => null)) || {};
+    if (!claims && !(await isHuman(req, env, b))) return err('Bot check failed. Reload the page and try again.', 403);
     const t = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, n);
     const make = t(b.make, 60), model = t(b.model, 60);
     if (!make || !model) return err('Make and model are required', 422);
@@ -1318,20 +1341,22 @@ const routes = {
       const url = new URL(req.url);
       const ids = (url.searchParams.get('ids') || '')
         .split(',').map(s => s.trim()).filter(Boolean).slice(0, 300);
-      const stats = {};
-      for (const cid of ids) {
-        const agg = await env.DB.prepare(
-          'SELECT ROUND(AVG(stars),1) AS avg_stars, COUNT(*) AS review_count FROM checklist_reviews WHERE checklist_id=?'
-        ).bind(cid).first();
-        const uses = await env.DB.prepare(
-          'SELECT uses FROM checklist_usage WHERE checklist_id=?'
-        ).bind(cid).first('uses');
-        stats[cid] = {
-          avg_stars: agg?.avg_stars || 0,
-          review_count: agg?.review_count || 0,
-          uses: uses || 0,
-        };
+      if (!(await rateLimit(env.DB, `stats:${await sha256Hex(clientIp(req))}`, 120, 3600))) {
+        return err('Too many requests', 429);
       }
+      const stats = Object.fromEntries(ids.map(id => [id, { avg_stars: 0, review_count: 0, uses: 0 }]));
+      const list = JSON.stringify(ids);
+      const [agg, used] = await Promise.all([
+        env.DB.prepare(
+          `SELECT checklist_id, ROUND(AVG(stars),1) AS avg_stars, COUNT(*) AS review_count FROM checklist_reviews
+           WHERE checklist_id IN (SELECT value FROM json_each(?)) GROUP BY checklist_id`
+        ).bind(list).all(),
+        env.DB.prepare(
+          'SELECT checklist_id, uses FROM checklist_usage WHERE checklist_id IN (SELECT value FROM json_each(?))'
+        ).bind(list).all(),
+      ]);
+      for (const r of agg.results) Object.assign(stats[r.checklist_id], { avg_stars: r.avg_stars, review_count: r.review_count });
+      for (const r of used.results) stats[r.checklist_id].uses = r.uses;
       return json({ stats });
     }
 
@@ -1421,8 +1446,11 @@ const routes = {
       const cid = parts[0];
       if (!/^[A-Za-z0-9._-]{1,200}$/.test(cid)) return err('Invalid checklist id', 422);
       const now = new Date().toISOString();
-      // One counted use per visitor per checklist per day.
-      const counted = await rateLimit(env.DB, `used:${await sha256Hex(clientIp(req))}:${cid}`, 1, 86400);
+      // One counted use per visitor per checklist per day, and a daily cap so
+      // made-up ids cannot grow the tables without limit.
+      const ip = await sha256Hex(clientIp(req));
+      const counted = await rateLimit(env.DB, `used-all:${ip}`, 200, 86400)
+        && await rateLimit(env.DB, `used:${ip}:${cid}`, 1, 86400);
       if (counted) await env.DB.prepare(
         `INSERT INTO checklist_usage (checklist_id,uses,updated_at) VALUES (?,1,?)
          ON CONFLICT(checklist_id) DO UPDATE SET uses=uses+1, updated_at=?`
@@ -1596,6 +1624,8 @@ const routes = {
     try {
       const r = await fetch(url, { signal: AbortSignal.timeout(10000) });
       const body = await r.text();
+      // aviationweather.gov answers 400 for a field with no station: that is "no reports", not a fault.
+      if (ptype === 'pirep' && r.status === 400) return json([]);
       return new Response(body || '[]', {
         status: r.ok ? 200 : 502,
         headers: {
@@ -1931,6 +1961,10 @@ async function route(req, env, url) {
       // Auth check
       if (!publicRoutes.includes(pattern) && !claims) {
         return err('Unauthorized', 401);
+      }
+      // One account must not be able to fill the database.
+      if (claims && method !== 'GET' && !(await rateLimit(env.DB, `write:${claims.sub}`, 1000, 86400))) {
+        return err('Daily limit reached', 429);
       }
 
       try {

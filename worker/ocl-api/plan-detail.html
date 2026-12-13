@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
 <title>PreFlight Briefing — OpenChecklists</title>
 <style>
 @media print{
@@ -128,9 +129,9 @@ padding:.4rem .65rem;border-radius:999px;text-decoration:none}
 .freq-mini b{font-family:ui-monospace,Menlo,monospace;color:#1f4e79}
 </style>
 <link rel="stylesheet" href="/site-template.css">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" crossorigin="anonymous" defer></script>
 </head>
 <body data-site-template="openchecklists">
 <header class="ocl-site">
@@ -324,6 +325,7 @@ async function load(refresh) {
 }
 
 function showNotFound() {
+  document.getElementById('ab-route').textContent = 'Plan not found';
   document.getElementById('briefing').innerHTML = `<div style="padding:2rem;text-align:center;color:#c0392b">
       <h2>Plan not found</h2><p>The plan ID "${esc(planId || '(none)')}" doesn't exist or has expired.</p>
       <a href="/planner" style="color:#1f4e79;margin-top:1rem;display:inline-block">&larr; Plan a new flight</a>

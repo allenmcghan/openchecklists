@@ -16,9 +16,9 @@ API tests run against a local `wrangler dev` worker with a local D1.
 Typical local run:
 
 ```sh
-python3 tools/build_site.py --base-url https://openchecklists.net --out /tmp/ocl-site
+python3 tools/build_site.py --base-url https://openchecklists.net --out /tmp/ocl-site --turnstile-key 1x00000000000000000000AA
 (cd worker/ocl-api && npx wrangler d1 execute openchecklists-users --local --file=schema.sql \
-   && npx wrangler dev --local --port 8787) &
+   && npx wrangler dev --local --port 8787 --var TURNSTILE_SECRET:1x0000000000000000000000000000000AA) &
 npx wrangler pages dev /tmp/ocl-site --port 8790 &      # from the repo root so functions/ is active
 mkdir -p /tmp/ocl-e2e && python3 tests/e2e/login.py      # real token, 12 h
 bash tests/e2e/api_test.sh

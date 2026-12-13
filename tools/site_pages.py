@@ -36,8 +36,8 @@ def landing_body() -> str:
 <section class="hero hero-video" data-hero>
   <video class="hero-vid" data-hero-video autoplay muted loop playsinline preload="metadata" poster="video/hero-poster.jpg"
          aria-hidden="true">
-    <source src="video/hero.webm" type="video/webm">
     <source src="video/hero.mp4" type="video/mp4">
+    <source src="video/hero.webm" type="video/webm">
   </video>
   <div class="hero-shade"></div>
   <svg class="hero-path" viewBox="0 0 800 200" preserveAspectRatio="none" aria-hidden="true">
@@ -59,7 +59,7 @@ def landing_body() -> str:
 </section>
 
 <ul class="statbar" aria-label="Site facts">
-  <li><b data-count="19426">19,426</b><span>airports</span></li>
+  <li><b data-count="19451">19,451</b><span>airports</span></li>
   <li><b>Live</b><span>METAR &amp; TAF</span></li>
   <li><b>NOTAMs</b><span>and winds aloft</span></li>
   <li><b data-count="0">Free</b><span>no account needed</span></li>
@@ -262,13 +262,17 @@ background:#fff;display:flex;flex-direction:column;gap:.35rem}
 
 
 PRIVACY = """
-<h2>Privacy</h2>
-<p class="tag">Last updated: 2026-10-07</p>
+<h1>Privacy</h1>
+<p class="tag">Last updated: 2026-12-13</p>
 
 <p>Open Checklists is run by Allen McGhan (contact details on the
 <a href="contact.html">contact</a> page). This page says plainly what the site collects,
 why, and who else sees it. If something here is wrong, tell us and we will fix the
 site or the page.</p>
+
+<h3>Bot protection</h3>
+<p>The checklist request form and the guest flight planner use Cloudflare Turnstile to
+keep out automated spam. Cloudflare checks your browser and IP address to do this.</p>
 
 <h3>Without an account</h3>
 <p>You can use every checklist, airport page, the planner and the training pages
@@ -391,7 +395,7 @@ site's public git history.</p>
 
 
 TERMS = """
-<h2>Terms of use</h2>
+<h1>Terms of use</h1>
 <p class="tag">Last updated: 2026-10-04</p>
 
 <div class="banner quar"><strong>Safety notice, and the most important thing on this
@@ -484,7 +488,7 @@ afterwards.</p>
 
 
 TAKEDOWN = """
-<h2>Takedown and corrections</h2>
+<h1>Takedown and corrections</h1>
 <p class="tag">Designed before it was needed, which is the only time it can be.</p>
 
 <h3>If you hold rights in something here</h3>
@@ -536,7 +540,7 @@ propagating stands either way.</p>
 
 def contribute_body() -> str:
     return """
-<h2>Contribute a checklist</h2>
+<h1>Contribute a checklist</h1>
 
 <p class="lede">The most valuable file in this library is the one written by somebody
 who actually owns the aircraft. If you have a heavily modified experimental, or a Part
@@ -615,7 +619,7 @@ A confirmed error automatically strips the file's verification badge.</p>
 
 
 CONTACT = """
-<h2>Contact</h2>
+<h1>Contact</h1>
 
 <p>Open Checklists is run by <strong>Allen McGhan</strong>. Email
 <a href="mailto:allen@keylinkit.com">allen@keylinkit.com</a> for anything below; it is
@@ -642,7 +646,7 @@ read by a person.</p>
 
 
 ABOUT_US = """
-<h2>About Open Checklists</h2>
+<h1>About Open Checklists</h1>
 
 <p class="lede">Free aircraft checklists, airport information and pre-flight tools for
 pilots of ultralights, light-sport, experimental and certified aircraft.</p>
@@ -681,7 +685,7 @@ checklist says where it came from and whether anyone has checked it; read
 
 
 REQUEST_CHECKLIST = """
-<h2>Request a checklist for your aircraft</h2>
+<h1>Request a checklist for your aircraft</h1>
 <p class="lede">Don't see your aircraft? Tell us what you fly. Requests decide what gets
 written next — ultralights, powered parachutes, kit and experimental aircraft especially.</p>
 
@@ -711,12 +715,15 @@ written next — ultralights, powered parachutes, kit and experimental aircraft 
     <textarea id="rq-notes" maxlength="1000" rows="4"></textarea></div>
   <div class="f"><label><input type="checkbox" id="rq-notify"> Email me when a checklist for this aircraft is available</label>
     <input id="rq-email" type="email" maxlength="254" placeholder="you@example.com" style="display:none"></div>
+  <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+  <div class="cf-turnstile" data-sitekey="__TURNSTILE_KEY__" data-appearance="interaction-only"></div>
   <p><button class="cta" type="submit">Send request</button> <span id="rq-msg" role="status"></span></p>
   <p class="tag">We only use your email to tell you about this aircraft's checklist. See <a href="/privacy.html">privacy</a>.</p>
 </form>
 <p>Have the checklist already? <a href="/editor.html">Write it up in the editor</a> and publish it for other pilots.</p>
 <style>.rq .f{margin:.7rem 0}.rq label{display:block}.rq input:not([type=checkbox]),.rq select,.rq textarea{width:100%;max-width:32rem;font:inherit;padding:.45rem}
 .rq fieldset label{display:block;font-weight:400}#rq-msg{margin-left:.6rem}</style>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <script>
 (function(){
   var f = document.getElementById('rq'), msg = document.getElementById('rq-msg');
@@ -728,13 +735,15 @@ written next — ultralights, powered parachutes, kit and experimental aircraft 
     if (!v('rq-make') || !v('rq-model')) { msg.textContent = 'Make and model are required.'; return; }
     var needs = Array.prototype.map.call(f.querySelectorAll('input[name=need]:checked'), function(x){ return x.value; });
     var body = {make: v('rq-make'), model: v('rq-model'), variant: v('rq-variant'), category: v('rq-cat'),
-                needs: needs, notes: v('rq-notes'), notify: notify.checked, email: v('rq-email')};
+                needs: needs, notes: v('rq-notes'), notify: notify.checked, email: v('rq-email'),
+                website: f.website.value, turnstile: window.turnstile ? turnstile.getResponse() : ''};
     var headers = {'Content-Type': 'application/json'};
     var tok = sessionStorage.getItem('ocl:token'); if (tok) headers.Authorization = 'Bearer ' + tok;
     msg.textContent = 'Sending…';
     try {
       var r = await fetch('https://app.openchecklists.net/api/requests', {method: 'POST', headers: headers, body: JSON.stringify(body)});
       var d = await r.json().catch(function(){ return {}; });
+      if (window.turnstile) turnstile.reset();
       if (!r.ok) { msg.textContent = d.error || 'Something went wrong — try again.'; return; }
       if (window.oclTrack) oclTrack('checklist-request', {category: body.category || 'unspecified'});
       f.reset(); email.style.display = 'none';
@@ -747,7 +756,7 @@ written next — ultralights, powered parachutes, kit and experimental aircraft 
 
 
 ADMIN = """
-<h2>Site numbers</h2>
+<h1>Site numbers</h1>
 <p class="tag">Owner-only. Real usage from the database (the automated test account is
 excluded). Traffic, referrers and events are in
 <a href="https://analytics.keylinkit.net" rel="noopener">Umami</a> and Cloudflare Web Analytics.</p>

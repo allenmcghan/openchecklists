@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
 <title>My Profile — Open Checklists</title>
 <style>
 :root{--bg:#fff;--fg:#0f1826;--muted:#586274;--line:#e6e9f0;--accent:#1f4e79;
@@ -15,9 +16,9 @@ body{font-family:var(--sans);background:var(--bg);color:var(--fg);line-height:1.
 header{border-bottom:1px solid var(--line);padding:.6rem 0;position:sticky;top:0;
   background:rgba(255,255,255,.9);backdrop-filter:blur(12px)}
 header .inner{max-width:860px;margin:0 auto;padding:0 1.15rem;
-  display:flex;align-items:center;gap:.7rem;justify-content:space-between}
+  display:flex;flex-wrap:wrap;align-items:center;gap:.7rem;justify-content:space-between}
 .brand{font-size:1.1rem;font-weight:800;color:var(--accent);text-decoration:none}
-.nav-links{display:flex;gap:.5rem}
+.nav-links{display:flex;flex-wrap:wrap;gap:.5rem}
 .nav-links a{padding:.45rem .8rem;border-radius:var(--pill);font-size:.88rem;
   color:var(--muted);text-decoration:none}
 .nav-links a:hover{background:var(--card);color:var(--fg)}
@@ -67,7 +68,7 @@ input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px #eaf1fb
 .tag-toggle{display:flex;align-items:center;gap:.5rem;font-size:.88rem;cursor:pointer}
 .tag-toggle input{width:1.2rem;height:1.2rem;accent-color:var(--accent)}
 #signin-prompt{padding:3rem 0;text-align:center;color:var(--muted)}
-#signin-prompt a{color:var(--accent);font-weight:700}
+#signin-prompt a:not(.btn,.cta){color:var(--accent);font-weight:700}
 .toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);
   background:#0f1826;color:#fff;padding:.6rem 1.2rem;border-radius:var(--pill);
   font-size:.88rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:99}
@@ -776,6 +777,7 @@ function loadJsPdf() {
   return new Promise(function(res, rej){
     var s = document.createElement('script');
     s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+    s.integrity = 'sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk'; s.crossOrigin = 'anonymous';
     s.onload = function(){ res(); }; s.onerror = function(){ rej(new Error('jsPDF failed to load')); };
     document.head.appendChild(s);
   });

@@ -878,7 +878,7 @@ padding:.4rem .65rem;border-radius:999px;text-decoration:none}
 <style id="pagesize">@page{{size:{w} {h};margin:{m}}}</style>
 <style>{_nav_css}</style>
 <link rel="stylesheet" href="/site-template.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" crossorigin="anonymous" defer></script>
 </head>
 <body data-site-template="openchecklists">
 {_auth_script}
