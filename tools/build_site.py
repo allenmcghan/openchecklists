@@ -2028,12 +2028,16 @@ def main() -> int:
         + '<h1>Page not found</h1><p><a href="catalogue.html">Browse checklists</a> or '
           '<a href="airports.html">search airports</a>.</p>' + FOOT, encoding="utf-8")
     (args.out / "catalogue.html").write_text(build_index(entries, catalogue), encoding="utf-8")
+    airport_cycle = args.data / "airports" / "cycle.json"
+    # data/ is not in git, so CI builds without it.
+    airport_count = (json.loads(airport_cycle.read_text())["counts"]["airports"]
+                     if airport_cycle.exists() else 19000)
     static_pages = [
         args.out / "catalogue.html",
         page("index.html", f"{BRAND_NAME} — {TAGLINE}",
              "A free library of aircraft checklists as structured data: read on a phone, "
              "print at any size, load into your own software, fork and modify.",
-             landing_body()),
+             landing_body(airport_count)),
         page("about.html", f"How to read a file — {BRAND_NAME}",
              "What the verification states mean and why flown-behind-it is not the top one.",
              ABOUT),

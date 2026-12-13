@@ -1,0 +1,14 @@
+[Unit]
+Description=Publish a new FAA cycle to openchecklists.net when one takes effect
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/openchecklists
+# CLOUDFLARE_EMAIL, CLOUDFLARE_API_KEY, KUMA_PUSH_URL
+EnvironmentFile=/etc/openchecklists-refresh.env
+ExecStartPre=/usr/bin/git pull --ff-only
+ExecStart=/usr/bin/python3 tools/refresh_faa.py
+TimeoutStartSec=30min
+Nice=10

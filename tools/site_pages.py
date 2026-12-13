@@ -31,7 +31,7 @@ FAVICON_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
 </svg>"""
 
 
-def landing_body() -> str:
+def landing_body(airports: int) -> str:
     return """
 <section class="hero hero-video" data-hero>
   <video class="hero-vid" data-hero-video autoplay muted loop playsinline preload="metadata" poster="video/hero-poster.jpg"
@@ -59,7 +59,7 @@ def landing_body() -> str:
 </section>
 
 <ul class="statbar" aria-label="Site facts">
-  <li><b data-count="19451">19,451</b><span>airports</span></li>
+  <li><b data-count="AIRPORT_COUNT">AIRPORT_TEXT</b><span>airports</span></li>
   <li><b>Live</b><span>METAR &amp; TAF</span></li>
   <li><b>NOTAMs</b><span>and winds aloft</span></li>
   <li><b data-count="0">Free</b><span>no account needed</span></li>
@@ -192,7 +192,7 @@ shows where it came from and whether someone has compared it item-by-item agains
       if(p<1)requestAnimationFrame(step);})(performance.now());}
 })();
 </script>
-"""
+""".replace("AIRPORT_COUNT", str(airports)).replace("AIRPORT_TEXT", f"{airports:,}")
 
 
 HERO_CSS = """

@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily check for a new FAA cycle
+
+[Timer]
+# FAA cycles take effect at 0901Z, before this runs.
+OnCalendar=*-*-* 03:30 America/Chicago
+Persistent=true
+
+[Install]
+WantedBy=timers.target
