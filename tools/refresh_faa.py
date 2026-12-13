@@ -71,7 +71,9 @@ def main() -> None:
     else:
         print("FAA data is current")
     if os.environ.get("KUMA_PUSH_URL"):
-        urllib.request.urlopen(os.environ["KUMA_PUSH_URL"], timeout=30)
+        # Cloudflare in front of Kuma refuses the default Python user agent.
+        urllib.request.urlopen(urllib.request.Request(
+            os.environ["KUMA_PUSH_URL"], headers={"User-Agent": "openchecklists-refresh"}), timeout=30)
 
 
 if __name__ == "__main__":
