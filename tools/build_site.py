@@ -239,7 +239,7 @@ self.addEventListener('fetch', function(e){
       }
       return res;
     }).catch(function(){
-      var clean = e.request.url.split('?')[0].replace(/(index)?\.html$/, '');
+      var clean = e.request.url.split('?')[0].replace(/(index)?\\.html$/, '');
       return caches.match(e.request).then(function(r){ return r || caches.match(clean); });
     })
   );

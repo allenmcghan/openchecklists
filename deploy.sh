@@ -29,8 +29,9 @@ WX_PROXY="https://ocl-weather.openchecklists.workers.dev"
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 WHAT="${1:-all}"
 
-if [[ -z "${CLOUDFLARE_EMAIL:-}" || -z "${CLOUDFLARE_API_KEY:-}" ]]; then
-  echo "ERROR: export CLOUDFLARE_EMAIL and CLOUDFLARE_API_KEY first (see header)." >&2
+# A Pages-only CLOUDFLARE_API_TOKEN is enough for "pages"; the Worker needs the global key.
+if [[ -z "${CLOUDFLARE_API_TOKEN:-}" && ( -z "${CLOUDFLARE_EMAIL:-}" || -z "${CLOUDFLARE_API_KEY:-}" ) ]]; then
+  echo "ERROR: export CLOUDFLARE_API_TOKEN, or CLOUDFLARE_EMAIL and CLOUDFLARE_API_KEY (see header)." >&2
   exit 1
 fi
 export CLOUDFLARE_ACCOUNT_ID="$ACCOUNT_ID"

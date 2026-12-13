@@ -5,8 +5,9 @@ After=network-online.target
 
 [Service]
 Type=oneshot
+User=openchecklists
 WorkingDirectory=/opt/openchecklists
-# CLOUDFLARE_EMAIL, CLOUDFLARE_API_KEY, KUMA_PUSH_URL
+# CLOUDFLARE_API_TOKEN (Pages Write only), KUMA_PUSH_URL
 EnvironmentFile=/etc/openchecklists-refresh.env
 ExecStartPre=/usr/bin/git pull --ff-only
 ExecStart=/usr/bin/python3 tools/refresh_faa.py
