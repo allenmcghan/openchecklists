@@ -14,7 +14,8 @@ h1{font-size:1.55rem;font-weight:800;color:#1f4e79;margin-bottom:.3rem}
 .sub{color:#666;font-size:.9rem;margin-bottom:1.2rem}
 .guest-notice{background:#fff8e6;border:1px solid #f5d580;border-radius:8px;padding:10px 14px;font-size:.82rem;color:#7a5c00;margin-bottom:1rem;display:flex;gap:8px;align-items:flex-start}
 .tabs{display:flex;border-bottom:2px solid #dde3ee;margin-bottom:1.4rem}
-.tab{background:none;border:0;font-family:inherit;padding:10px 20px;font-size:.88rem;font-weight:600;color:#888;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+#wizard.active{min-height:34rem}
+.tab{background:none;border:0;font-family:inherit;padding:10px 20px;font-size:.88rem;font-weight:600;color:#667085;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
 .tab.active{color:#1f4e79;border-color:#1f4e79}
 .panel{display:none}.panel.active{display:block}
 /* Steps */
@@ -22,7 +23,7 @@ h1{font-size:1.55rem;font-weight:800;color:#1f4e79;margin-bottom:.3rem}
 .snum{width:24px;height:24px;border-radius:50%;font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .snum.done{background:#27ae60;color:#fff}
 .snum.active{background:#1f4e79;color:#fff}
-.snum.todo{background:#e0e7f0;color:#888}
+.snum.todo{background:#e0e7f0;color:#667085}
 .slbl{font-size:.7rem;font-weight:600;margin-left:5px;white-space:nowrap}
 .slbl.done{color:#27ae60}.slbl.active{color:#1f4e79}.slbl.todo{color:#667085}
 .sconn{flex:0 0 16px;height:2px;background:#e0e7f0;margin:0 4px;flex-shrink:0}
@@ -40,8 +41,8 @@ h1{font-size:1.55rem;font-weight:800;color:#1f4e79;margin-bottom:.3rem}
 .ac-card.sel{border-color:#1f4e79;background:#eef4fb}
 .ac-reg{font-size:1rem;font-weight:800;color:#1f4e79}
 .ac-model{font-size:.78rem;color:#555;margin-top:2px}
-.ac-specs{font-size:.68rem;color:#888;margin-top:4px;line-height:1.4}
-.ac-add{border:2px dashed #ccd5e0;border-radius:10px;padding:10px 12px;cursor:pointer;color:#888;font-size:.8rem;display:flex;align-items:center;justify-content:center;gap:5px;min-height:80px}
+.ac-specs{font-size:.68rem;color:#667085;margin-top:4px;line-height:1.4}
+.ac-add{border:2px dashed #ccd5e0;border-radius:10px;padding:10px 12px;cursor:pointer;color:#667085;font-size:.8rem;display:flex;align-items:center;justify-content:center;gap:5px;min-height:80px}
 .ac-add:hover{border-color:#1f4e79;color:#1f4e79}
 /* Fields */
 label{display:block;font-size:.68rem;font-weight:700;color:#1f4e79;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
@@ -84,7 +85,7 @@ input:focus,select:focus{outline:none;border-color:#1f4e79;background:#fff}
 .wx-metar{font-family:monospace;font-size:.72rem;color:#555;word-break:break-all;margin-bottom:4px}
 .wx-badge{display:inline-block;font-size:.65rem;font-weight:700;padding:1px 7px;border-radius:8px;color:#fff}
 .vfr{background:#27ae60}.mvfr{background:#2980b9}.ifr{background:#c0392b}.lifr{background:#6c3483}
-.wx-loading{color:#888;font-size:.8rem;font-style:italic}
+.wx-loading{color:#667085;font-size:.8rem;font-style:italic}
 /* Sidebar */
 .layout{display:grid;grid-template-columns:1fr 240px;gap:1rem}
 .sidebar-card{background:#fff;border-radius:10px;box-shadow:0 1px 8px rgba(0,0,0,.06);padding:1rem;margin-bottom:.8rem}
@@ -92,7 +93,7 @@ input:focus,select:focus{outline:none;border-color:#1f4e79;background:#fff}
 .plan-row{padding:6px 0;border-bottom:1px solid #f0f4f9;cursor:pointer}
 .plan-row:last-child{border-bottom:none}
 .plan-route{font-size:.82rem;font-weight:700;color:#333}
-.plan-meta{font-size:.68rem;color:#888;margin-top:1px}
+.plan-meta{font-size:.68rem;color:#667085;margin-top:1px}
 .plan-reuse{font-size:.65rem;color:#1f4e79;margin-top:2px}
 @media(max-width:680px){.layout{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.grid3{grid-template-columns:1fr 1fr}.steps{gap:2px}}
 /* Guest aircraft form */
@@ -150,7 +151,7 @@ padding:.4rem .65rem;border-radius:999px;text-decoration:none}
 <div class="page">
   <div id="guest-notice-placeholder" style="margin-top:1rem"></div>
 
-  <div id="guest-notice" class="guest-notice" style="display:none;margin-top:1rem">
+  <div id="guest-notice" class="guest-notice" style="display:block;margin-top:1rem">
     Planning as a guest — no account needed. <a href="/profile.html" style="color:inherit;font-weight:700">Sign in</a> to save aircraft and see your plan history.
   </div>
 
@@ -167,7 +168,7 @@ padding:.4rem .65rem;border-radius:999px;text-decoration:none}
 
       <!-- WIZARD PANEL -->
       <div id="wizard" class="panel active">
-        <div class="steps" id="steps-bar">
+        <div class="steps" id="steps-bar" tabindex="0" role="region" aria-label="Planning steps">
           <!-- Rendered by JS -->
         </div>
         <div id="wizard-step-content"></div>
@@ -180,7 +181,7 @@ padding:.4rem .65rem;border-radius:999px;text-decoration:none}
           <div class="card-body">
             <div class="field">
               <label>Aircraft</label>
-              <div id="qp-aircraft-area"><p style="color:#888;font-size:.85rem">Loading aircraft…</p></div>
+              <div id="qp-aircraft-area"><p style="color:#667085;font-size:.85rem">Loading aircraft…</p></div>
             </div>
             <div class="grid2">
               <div class="field">
@@ -229,11 +230,11 @@ padding:.4rem .65rem;border-radius:999px;text-decoration:none}
     <div id="sidebar">
       <div class="sidebar-card">
         <h3>Recent Plans</h3>
-        <div id="recent-plans"><p style="font-size:.78rem;color:#888">Sign in to see your plan history.</p></div>
+        <div id="recent-plans"><p style="font-size:.78rem;color:#667085">Sign in to see your plan history.</p></div>
       </div>
       <div class="sidebar-card">
         <h3>My Aircraft</h3>
-        <div id="sidebar-aircraft"><p style="font-size:.78rem;color:#888">Sign in to see saved aircraft.</p></div>
+        <div id="sidebar-aircraft"><p style="font-size:.78rem;color:#667085">Sign in to see saved aircraft.</p></div>
       </div>
     </div>
   </div>
@@ -402,9 +403,8 @@ async function init() {
   const localNow = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
   document.querySelectorAll('input[type=datetime-local]').forEach(el => { el.value = localNow; el.min = localNow; });
 
-  if (!tok) {
-    document.getElementById('guest-notice').style.display = 'block';
-  } else {
+  if (tok) {
+    document.getElementById('guest-notice').style.display = 'none';
     // Load aircraft, airports, recent plans
     const [acResp, apResp, planResp] = await Promise.allSettled([
       fetch(API + '/api/me/aircraft', { headers: { Authorization: 'Bearer ' + tok } }).then(r => r.json()),
@@ -440,13 +440,13 @@ function renderSidebar(plans) {
       </div>`;
     }).join('');
   } else {
-    rp.innerHTML = '<p style="font-size:.78rem;color:#888">No recent plans.</p>';
+    rp.innerHTML = '<p style="font-size:.78rem;color:#667085">No recent plans.</p>';
   }
   if (aircraft.length) {
     sa.innerHTML = aircraft.map(a =>
       `<div style="font-size:.82rem;padding:4px 0;border-bottom:1px solid #f0f4f9">
         <strong>${esc(a.n_number)}</strong> &middot; ${esc(a.make)} ${esc(a.model)}<br>
-        <span style="color:#888;font-size:.7rem">${perf(a.fuel_capacity_gal,'gal')} &middot; ${perf(a.cruise_speed_ktas,'kt')} &middot; ${perf(a.burn_rate_gph,'GPH')}</span>
+        <span style="color:#667085;font-size:.7rem">${perf(a.fuel_capacity_gal,'gal')} &middot; ${perf(a.cruise_speed_ktas,'kt')} &middot; ${perf(a.burn_rate_gph,'GPH')}</span>
       </div>`
     ).join('') + `<a href="/profile" style="font-size:.72rem;color:#1f4e79;margin-top:6px;display:inline-block">+ Add aircraft</a>`;
   } else {
@@ -515,7 +515,7 @@ function renderAircraftStep() {
       <div class="card-hdr"><h2>Step 1 &mdash; Select your aircraft</h2><p>Your saved aircraft appear below. Manage them in your profile.</p></div>
       <div class="card-body">
         <div class="ac-grid">${cards}${addCard}</div>
-        ${!aircraft.length ? '<p style="color:#888;font-size:.85rem;margin-top:.4rem">No aircraft saved. <a href="/profile" style="color:#1f4e79">Add one in your profile</a>.</p>' : ''}
+        ${!aircraft.length ? '<p style="color:#667085;font-size:.85rem;margin-top:.4rem">No aircraft saved. <a href="/profile" style="color:#1f4e79">Add one in your profile</a>.</p>' : ''}
       </div>
       <div class="card-foot">
         <span></span>
@@ -733,11 +733,11 @@ function renderWeatherStep() {
       body = `<div class="wx-metar">${esc(wx.metar || 'No METAR available')}</div>${wxBadge(wx.metar)}`;
       if (wx.taf) body += `<div class="hint" style="margin-top:6px"><strong>TAF:</strong> ${esc(wx.taf.slice(0,120))}&hellip;</div>`;
     }
-    return `<div class="wx-card"><div class="wx-apt">${esc(apt)} <span style="font-weight:400;color:#888;font-size:.75rem">${esc(role)}</span></div>${body}</div>`;
+    return `<div class="wx-card"><div class="wx-apt">${esc(apt)} <span style="font-weight:400;color:#667085;font-size:.75rem">${esc(role)}</span></div>${body}</div>`;
   }).join('');
   return `<div class="card">
     <div class="card-hdr"><h2>Step 3 &mdash; Weather Preview</h2><p>An unverified snapshot to review before continuing &mdash; not an official briefing. Always confirm at <a href="https://www.1800wxbrief.com/" target="_blank" rel="noopener">1800wxbrief.com</a>.</p></div>
-    <div class="card-body">${cards || '<p style="color:#888">No airports selected.</p>'}</div>
+    <div class="card-body">${cards || '<p style="color:#667085">No airports selected.</p>'}</div>
     <div class="card-foot">
       <button class="btn btn-ghost" onclick="prevStep()">&larr; Back</button>
       <button class="btn btn-primary" onclick="nextStep()">Next: Fuel &rarr;</button>
@@ -817,7 +817,7 @@ function renderReviewStep() {
     <div class="card-body">
       <table style="width:100%;font-size:.85rem;border-collapse:collapse">
         <tr><td style="padding:5px 8px;color:#666;width:140px">Aircraft</td><td style="padding:5px 8px;font-weight:700">${esc(ac.n_number)||'Guest'} &middot; ${esc(ac.make)} ${esc(ac.model)}</td></tr>
-        <tr style="background:#f8fafd"><td style="padding:5px 8px;color:#666">Route</td><td style="padding:5px 8px;font-weight:700">${routeStr}${wz.round_trip?' <span style="font-weight:400;color:#888;font-size:.78rem">(round trip)</span>':''}</td></tr>
+        <tr style="background:#f8fafd"><td style="padding:5px 8px;color:#666">Route</td><td style="padding:5px 8px;font-weight:700">${routeStr}${wz.round_trip?' <span style="font-weight:400;color:#667085;font-size:.78rem">(round trip)</span>':''}</td></tr>
         ${wz.alt?`<tr><td style="padding:5px 8px;color:#666">Alternate</td><td style="padding:5px 8px;font-weight:700">${esc(wz.alt)}</td></tr>`:''}
         <tr${wz.alt?' style="background:#f8fafd"':''}><td style="padding:5px 8px;color:#666">Depart at</td><td style="padding:5px 8px">${esc(wz.depart_at)||'Not specified'}</td></tr>
         <tr${wz.alt?'':' style="background:#f8fafd"'}><td style="padding:5px 8px;color:#666">Fuel onboard</td><td style="padding:5px 8px">${esc(wz.fuel)||'&mdash;'} gal &middot; ${esc(wz.reserve)}-min reserve</td></tr>
@@ -866,7 +866,7 @@ function renderQuickPlan() {
   const area = document.getElementById('qp-aircraft-area');
   if (!area) return;
   if (!aircraft.length) {
-    area.innerHTML = '<p style="color:#888;font-size:.85rem;margin-bottom:4px">No aircraft saved. <a href="/profile" style="color:#1f4e79">Add in profile</a> &mdash; or continue without (guest).</p>';
+    area.innerHTML = '<p style="color:#667085;font-size:.85rem;margin-bottom:4px">No aircraft saved. <a href="/profile" style="color:#1f4e79">Add in profile</a> &mdash; or continue without (guest).</p>';
   } else {
     area.innerHTML = `<div style="display:flex;gap:8px;flex-wrap:wrap">` +
       aircraft.map((a, i) =>

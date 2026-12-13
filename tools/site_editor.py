@@ -262,7 +262,7 @@ EDITOR_JS = r"""
         }
         return '<div class="itm" data-si="'+si+'" data-ii="'+ii+'">' + typeSel + text +
           '<input class="ir" aria-label="Expected response" placeholder="Expected response e.g. BOTH" value="'+esc(it.response||'')+'">' +
-          '<span class="mem"><input type="checkbox" class="im"'+(it.memory_item?' checked':'')+
+          '<span class="mem"><input type="checkbox" class="im" aria-label="Memory item"'+(it.memory_item?' checked':'')+
           '> memory</span><button class="btn d rmitem">×</button></div>';
       }).join('');
       return '<div class="sec" data-si="'+si+'">' +
